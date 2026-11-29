@@ -71,6 +71,7 @@ admin-token-file="/etc/influxdb3/influx-token.json"
 ```
 
 ```sh
+chown -R influxdb3:influxdb3 /etc/influxdb3/
 sudo systemctl restart influxdb3-core.service
 ```
 
@@ -94,7 +95,8 @@ telegraf version
 systemctl status telegraf
 ```
 
-Copy to `/etc/telegraf/telegraf.conf` (also change the MQTT broker and influxDB URI)
+Copy to `/etc/telegraf/telegraf.conf` (also change influxDB URI)  
+and take a look at schema directory for the mqtt_comsumer input (copy to `/etc/telegraf/telegraf.d/*.conf`)
 
 ```telegraf.conf
 [agent]
@@ -112,43 +114,6 @@ Copy to `/etc/telegraf/telegraf.conf` (also change the MQTT broker and influxDB 
 
   skip_processors_after_aggregators = true
   omit_hostname = true
-
-
-[[inputs.mqtt_consumer]]
-  servers = ["tcp://127.0.0.1:1883"]
-  username = "username"
-  password = "password"
-
-  topics = ["sensors"]
-  topic_tag = ""
-
-  data_format = "json_v2"
-
-  [[inputs.mqtt_consumer.json_v2]]
-    measurement_name = "sensors"
-
-    timestamp_path = "timestamp"
-    timestamp_format = "unix_ns"
-
-    [[inputs.mqtt_consumer.json_v2.tag]]
-      path = "device"
-
-    [[inputs.mqtt_consumer.json_v2.field]]
-      path = "temp"
-      type = "float"
-
-    [[inputs.mqtt_consumer.json_v2.field]]
-      path = "humidity"
-      type = "float"
-
-    [[inputs.mqtt_consumer.json_v2.field]]
-      path = "pressure"
-      type = "uint"
-
-    [[inputs.mqtt_consumer.json_v2.field]]
-      path = "light"
-      type = "float"
-
 
 [[outputs.influxdb_v3]]
   urls = ["http://127.0.0.1:8181"]
