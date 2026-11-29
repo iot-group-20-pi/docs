@@ -32,8 +32,8 @@ Mount database volume
 ```sh
 # Run only on the first time of volume use
 mkfs.ext4 /dev/sdb
-
-mkdir /opt/influx/data
+mkdir -p /var/lib/influxdb3/{data,wal}
+mount /dev/sdb /var/lib/influxdb3/data
 ```
 
 Edit configuration at `/etc/influxdb3/influxdb3-core.conf`
@@ -42,19 +42,36 @@ Edit configuration at `/etc/influxdb3/influxdb3-core.conf`
 node-id="primary-node"
 object-store="file"
 data-dir="/var/lib/influxdb3/data"
+
+http-bind="0.0.0.0:8181"
+
 plugin-dir="/var/lib/influxdb3/plugins"
 ```
 
 Restart the service
 
 ```sh
-sudo systemctl restart influxdb3-core
+sudo systemctl restart influxdb3-core.service
 ```
 
 Create admin token for later use
 
 ```sh
 influxdb3 create token --admin --offline --output-file /etc/influxdb3/influx-token.json
+```
+
+### Expose database (if you want to)
+
+Add TLS config
+
+```influxdb3-core.conf
+tls-cert="/etc/influxdb3/ca.crt"
+tls-key="/etc/influxdb3/ca.key"
+admin-token-file="/etc/influxdb3/influx-token.json"
+```
+
+```sh
+sudo systemctl restart influxdb3-core.service
 ```
 
 ## Telegraf
@@ -77,7 +94,7 @@ telegraf version
 systemctl status telegraf
 ```
 
-Copy to `/etc/telegraf/telegraf.conf` (also change the mqtt broker uri)
+Copy to `/etc/telegraf/telegraf.conf` (also change the MQTT broker and influxDB URI)
 
 ```telegraf.conf
 [agent]
@@ -95,6 +112,17 @@ Copy to `/etc/telegraf/telegraf.conf` (also change the mqtt broker uri)
 
   skip_processors_after_aggregators = true
   omit_hostname = true
+
+
+[[inputs.mqtt_consumer]]
+  servers = ["tcp://127.0.0.1:1883"]
+  username = "username"
+  password = "password"
+
+  topics = ["sensors"]
+  topic_tag = ""
+
+  data_format = "json_v2"
 
   [[inputs.mqtt_consumer.json_v2]]
     measurement_name = "sensors"
@@ -126,4 +154,10 @@ Copy to `/etc/telegraf/telegraf.conf` (also change the mqtt broker uri)
   urls = ["http://127.0.0.1:8181"]
   token= "API_TOKEN"
   database = "main"
+```
+
+Restart service
+
+```sh
+sudo systemctl restart telegraf.service
 ```
