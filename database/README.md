@@ -128,7 +128,7 @@ Copy to `/etc/telegraf/telegraf.conf` (also change the MQTT broker and influxDB 
     measurement_name = "sensors"
 
     timestamp_path = "timestamp"
-    timestamp_format = "RFC3339Nano"
+    timestamp_format = "unix_ns"
 
     [[inputs.mqtt_consumer.json_v2.tag]]
       path = "device"

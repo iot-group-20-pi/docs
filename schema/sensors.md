@@ -9,7 +9,9 @@ Sensor readings that may prove useful later.
 | Air pressure    | Hectopascal                                        | int   |
 | Light Intensity | Lux (if conversion from photoresistor is reliable) | float |
 
-MQTT topic `sensors`
+## MQTT
+
+Topic: `sensors`
 
 ```json
 {
@@ -17,12 +19,14 @@ MQTT topic `sensors`
   "temp": 33.5,
   "humidity": 45.2,
   "pressure": 1013,
-  "light": 250,
-  "timestamp": "2006-01-02T15:04:05.999999999Z07:00"
+  "light": 250.2,
+  "timestamp": 1709572232123456789
 }
 ```
 
-Create a table and cache for the latest value in influxDB
+## InfluxDB
+
+Table: `sensors`
 
 ```sh
 influxdb3 create table \
@@ -60,4 +64,43 @@ const response = await fetch(`http://localhost:8181/api/v3/query_sql`, {
   }),
 });
 console.log(await response.json());
+```
+
+## Telegraf
+
+```telegraf.conf
+[[inputs.mqtt_consumer]]
+  servers = ["tcp://127.0.0.1:1883"]
+  username = "username"
+  password = "password"
+
+  topics = ["sensors"]
+  topic_tag = ""
+
+  data_format = "json_v2"
+
+  [[inputs.mqtt_consumer.json_v2]]
+    measurement_name = "sensors"
+
+    timestamp_path = "timestamp"
+    timestamp_format = "unix_ns"
+
+    [[inputs.mqtt_consumer.json_v2.tag]]
+      path = "device"
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "temp"
+      type = "float"
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "humidity"
+      type = "float"
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "pressure"
+      type = "uint"
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "light"
+      type = "float"
 ```
