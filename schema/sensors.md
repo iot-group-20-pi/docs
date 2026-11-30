@@ -6,7 +6,7 @@ Sensor readings that may prove useful later.
 | --------------- | -------------------------------------------------- | ----- |
 | Temperature     | Celcius                                            | float |
 | Humidity        | %                                                  | float |
-| Air pressure    | Hectopascal                                        | int   |
+| Air pressure    | Hectopascal                                        | float |
 | Light Intensity | Lux (if conversion from photoresistor is reliable) | float |
 
 ## MQTT
@@ -34,7 +34,7 @@ Table: `sensors`
 influxdb3 create table \
   --database main \
   --tags device \
-  --fields "temp_dht11:float64,temp_bmp180:float64,humidity:float64,pressure:uint64,light:float64,led_on:bool" \
+  --fields "temp_dht11:float64,temp_bmp180:float64,humidity:float64,pressure:float64,light:float64,led_on:bool" \
   sensors
 
 influxdb3 create last_cache \
@@ -104,7 +104,7 @@ console.log(await response.json());
 
     [[inputs.mqtt_consumer.json_v2.field]]
       path = "pressure"
-      type = "uint"
+      type = "float"
 
     [[inputs.mqtt_consumer.json_v2.field]]
       path = "light"

@@ -58,8 +58,10 @@ influxdb3 create last_cache \
     [[inputs.mqtt_consumer.json_v2.field]]
       path = "detected"
       type = "bool"
+      optional = true
 
     [[inputs.mqtt_consumer.json_v2.field]]
       path = "passed"
       type = "bool"
+      optional = true
 ```
