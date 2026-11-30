@@ -16,10 +16,12 @@ Topic: `sensors`
 ```json
 {
   "device": "device_name",
-  "temp": 33.5,
+  "temp_dht11": 33.5,
+  "temp_bmp180": 32.5,
   "humidity": 45.2,
   "pressure": 1013,
   "light": 250.2,
+  "led_on": False,
   "timestamp": 1709572232123456789
 }
 ```
@@ -32,7 +34,7 @@ Table: `sensors`
 influxdb3 create table \
   --database main \
   --tags device \
-  --fields "temp:float64,humidity:float64,pressure:uint64,light:float64" \
+  --fields "temp_dht11:float64,temp_bmp180:float64,humidity:float64,pressure:uint64,light:float64,led_on:bool" \
   sensors
 
 influxdb3 create last_cache \
@@ -89,7 +91,11 @@ console.log(await response.json());
       path = "device"
 
     [[inputs.mqtt_consumer.json_v2.field]]
-      path = "temp"
+      path = "temp_dht11"
+      type = "float"
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "temp_bmp180"
       type = "float"
 
     [[inputs.mqtt_consumer.json_v2.field]]
@@ -103,4 +109,8 @@ console.log(await response.json());
     [[inputs.mqtt_consumer.json_v2.field]]
       path = "light"
       type = "float"
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "led_on"
+      type = "bool"
 ```

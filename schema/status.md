@@ -9,7 +9,6 @@ Topic `status`
   "device": "device_name",
   "buzzer_on": true,
   "gate_open": false,
-  "light_on": true,
   "timestamp": 1709572232123456789
 }
 ```
@@ -22,7 +21,7 @@ Table: `status`
 influxdb3 create table \
   --database main \
   --tags device \
-  --fields "buzzer_on:bool,gate_open:bool,light_on:bool" \
+  --fields "buzzer_on:bool,gate_open:bool" \
   status
 
 influxdb3 create last_cache \
@@ -60,9 +59,5 @@ influxdb3 create last_cache \
 
     [[inputs.mqtt_consumer.json_v2.field]]
       path = "gate_open"
-      type = "bool"
-
-    [[inputs.mqtt_consumer.json_v2.field]]
-      path = "light_on"
       type = "bool"
 ```
