@@ -10,6 +10,7 @@ Topic `train`
 {
   "device": "esp32-1",
   "detected": true,
+  "passed": true,
   "timestamp": 1709572232123456789
 }
 ```
@@ -22,7 +23,7 @@ Table: `train`
 influxdb3 create table \
   --database main \
   --tags device \
-  --fields "detected:bool" \
+  --fields "detected:bool,passed:bool" \
   train
 
 influxdb3 create last_cache \
@@ -56,5 +57,9 @@ influxdb3 create last_cache \
 
     [[inputs.mqtt_consumer.json_v2.field]]
       path = "detected"
+      type = "bool"
+
+    [[inputs.mqtt_consumer.json_v2.field]]
+      path = "passed"
       type = "bool"
 ```
